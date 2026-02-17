@@ -1,11 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Chipsoft.Assignments.EPDConsole.BL.Domain;
+using Microsoft.EntityFrameworkCore;
 
-namespace Chipsoft.Assignments.EPDConsole
+namespace Chipsoft.Assignments.EPDConsole.DAL
 {
     public class EPDDbContext : DbContext
     {
@@ -25,7 +21,7 @@ namespace Chipsoft.Assignments.EPDConsole
                 .HasOne(a => a.Patient)
                 .WithMany(p => p.Appointments)
                 .HasForeignKey(a => a.PatientId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Appointment -> Physician (many-to-one)
             modelBuilder.Entity<Appointment>()

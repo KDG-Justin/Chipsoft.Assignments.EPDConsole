@@ -2,6 +2,6 @@
 public enum Gender 
 {
     Man,
-    Woman,
+    Female,
     Other
 }
