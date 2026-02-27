@@ -1,0 +1,28 @@
+Entiteiten
+De reden voor ids bij appointments zodat EFgeen magic property voor me maakt. En het is beter te debuggen, makkelijk leesbaar
+ik kan werken zonder de hele object in te laden dus het is ook mockbaar
+
+bij die field met =null!
+betekent gewoon dat het object niet kan bestaan zonder die field
+het moet ingevuld zijn. 
+
+
+
+DbContext
+onDelete behaviour zorgt ervoor dat je deze record niet kan verwijderen zolang er bestaande records zijn
+
+
+IDisposable
+sinds uow de database connection beheert, moet het ook goed worden afgesloten. Als er een connection met de database wordt gemaakt wordt meestal de contection opengehouden, en met die dispose, kan je 
+dataleaks, memeory leaks voorkomen
+
+
+.AsNoTracking()
+Houdt geen cache bij van de opgehaalde data wat voor een snelle reactie tijd zorgt
+omdat ik hier meerdere entiteiten in een keer ophaal
+
+Test (validatie wordt getest, business logica + validatie)
+3 A's
+- arrange (mock interfaces,...)
+- act
+- assert
