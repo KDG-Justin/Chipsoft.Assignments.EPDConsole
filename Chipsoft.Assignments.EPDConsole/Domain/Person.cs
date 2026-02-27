@@ -17,15 +17,6 @@ public abstract class Person
         Gender gender,
         DateTime dateOfBirth)
     {
-        if (string.IsNullOrWhiteSpace(firstName))
-            throw new ArgumentException("Voornaam is verplicht", nameof(firstName));
-
-        if (string.IsNullOrWhiteSpace(lastName))
-            throw new ArgumentException("Achternaam is verplicht", nameof(lastName));
-
-        if (dateOfBirth > DateTime.Today)
-            throw new ArgumentException("Geboortedatum mag niet in de toekomst liggen", nameof(dateOfBirth));
-
         FirstName = firstName;
         LastName = lastName;
         Gender = gender;

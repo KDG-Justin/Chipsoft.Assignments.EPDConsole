@@ -5,6 +5,7 @@ namespace Chipsoft.Assignments.EPDConsole.DAL.UoW
 {
     public class UnitOfWork : IUnitOfWork
     {
+        // Use only if you want to insert multiple commits example: AddPatients(List<Patient> patients)
         private readonly EPDDbContext _ctx;
 
 

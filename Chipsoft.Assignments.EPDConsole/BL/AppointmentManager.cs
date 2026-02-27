@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Chipsoft.Assignments.EPDConsole.BL.Domain;
 
 
@@ -6,24 +5,28 @@ namespace Chipsoft.Assignments.EPDConsole.BL
 {
     public class AppointmentManager : IAppointmentManager
     {
-        private readonly IUnitOfWork _uow;
+        private readonly IAppointmentRepository _repo;
+        private readonly IPatientRepository _patientRepo; 
+        private readonly IPhysicianRepository _physicianRepo; 
 
-        public AppointmentManager(IUnitOfWork uow)
+        public AppointmentManager(IAppointmentRepository repo, IPatientRepository patientRepo, IPhysicianRepository physicianRepo)
         {
-            _uow = uow; 
+            _repo = repo; 
+            _patientRepo = patientRepo; 
+            _physicianRepo = physicianRepo; 
         }
 
 
-        public Appointment AddAppointment(int physicianId, int patientId, string room, DateTime date, int durationInHours)
+        public Appointment AddAppointment(int physicianId, int patientId, string room, DateTime date, int durationInMinutes)
         {
             try
             {
-                Physician physician = _uow.physicianRepo.ReadPhysician(physicianId); 
-                Patient patient = _uow.patientRepo.ReadPatient(patientId); 
-                Appointment newAppointment = new Appointment(physician, patient, room, date, durationInHours); 
+                if (durationInMinutes <= 0) throw new ArgumentException("Duur moet groter zijn dan 0", nameof(durationInMinutes));
+                Physician physician = _physicianRepo.Read(physicianId); 
+                Patient patient = _patientRepo.Read(patientId); 
+                Appointment newAppointment = new Appointment(physician, patient, room, date, durationInMinutes); 
 
-                _uow.appointmentRepo.CreateAppointment(newAppointment); 
-                _uow.Save(); 
+                _repo.CreateAppointment(newAppointment);  
                 return newAppointment;
 
             }catch (ArgumentException ex)
@@ -40,15 +43,15 @@ namespace Chipsoft.Assignments.EPDConsole.BL
 
         public IEnumerable<Appointment> GetAllAppointments()
         {
-            return _uow.appointmentRepo.ReadAllAppointments(); 
+            return _repo.ReadAllAppointments(); 
         }
         public List<Appointment> GetAppointmentsOfPatientByPatientId(int patientId)
         {
-            return _uow.appointmentRepo.ReadAppointmentsOfPatientByPatientId(patientId); 
+            return _repo.ReadAppointmentsOfPatientByPatientId(patientId); 
         }
         public List<Appointment> GetAppointmentsOfPhysicianByPhysicianId(int physicianId)
         {
-            return _uow.appointmentRepo.ReadAppointmentsOfPhysicianByPhysicianId(physicianId); 
+            return _repo.ReadAppointmentsOfPhysicianByPhysicianId(physicianId); 
         } 
     }
 }

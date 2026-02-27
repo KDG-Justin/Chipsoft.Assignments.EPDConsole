@@ -17,6 +17,7 @@ namespace Chipsoft.Assignments.EPDConsole.DAL.Repositories
         public void CreateAppointment(Appointment appointment)
         {
             _ctx.Appointments.Add(appointment); 
+            _ctx.SaveChanges(); 
         }
 
         public IEnumerable<Appointment> ReadAllAppointments()

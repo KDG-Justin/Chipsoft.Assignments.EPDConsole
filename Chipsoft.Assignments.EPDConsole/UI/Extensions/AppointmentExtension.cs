@@ -17,7 +17,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI.Extensions
             appointment.Id,
             appointment.Room,
             appointment.Date,
-            appointment.DurationInHours
+            appointment.DurationInMinutes
         );
             
         }

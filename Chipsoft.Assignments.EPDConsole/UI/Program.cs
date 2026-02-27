@@ -1,7 +1,7 @@
 ﻿using Chipsoft.Assignments.EPDConsole.BL;
 using Chipsoft.Assignments.EPDConsole.BL.Domain;
 using Chipsoft.Assignments.EPDConsole.DAL;
-using Chipsoft.Assignments.EPDConsole.DAL.UoW;
+using Chipsoft.Assignments.EPDConsole.DAL.Repositories;
 using Chipsoft.Assignments.EPDConsole.UI.Extensions;
 
 namespace Chipsoft.Assignments.EPDConsole.UI
@@ -11,9 +11,11 @@ namespace Chipsoft.Assignments.EPDConsole.UI
         //Don't create EF migrations, use the reset db option
         //This deletes and recreates the db, this makes sure all tables exist
         private static IPatientManager patientManager = null!;
+        private static IPatientRepository patientRepository = null!; 
         private static IPhysicianManager physicianManager = null!;
+        private static IPhysicianRepository physicianRepository = null!; 
         private static IAppointmentManager appointmentManager = null!;
-        private static IUnitOfWork uow = null!;
+        private static IAppointmentRepository appointmentRepository = null!; 
         private static EPDDbContext dbContext = null!;
 
         private static void AddPatient()
@@ -172,7 +174,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             if (intChoiceInput == 2)
             {
                 Console.WriteLine("=== Arts tonen ===\n");
-                IEnumerable<Physician> physicians = physicianManager.GetAllPhysicians(); 
+                IEnumerable<Physician> physicians = physicianManager.GetAll(); 
 
                 if (!physicians.Any())
                 {
@@ -214,7 +216,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             if (intChoiceInput == 3)
             {
                 Console.WriteLine("=== Patienten tonen ===\n");
-                IEnumerable<Patient> patients = patientManager.GetAllPatients(); 
+                IEnumerable<Patient> patients = patientManager.GetAll(); 
 
                 if (!patients.Any())
                 {
@@ -257,7 +259,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
         {
             Console.Clear();
             Console.WriteLine("=== Nieuwe afspraak toevoegen ===\n");
-            IEnumerable<Patient> patients = patientManager.GetAllPatients(); 
+            IEnumerable<Patient> patients = patientManager.GetAll(); 
             if (!patients.Any())
             {
                 Console.WriteLine("Er zijn geen patienten om afspraken mee te maken.");
@@ -285,7 +287,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             }
 
             Console.WriteLine("Met welke arts gaat deze patient of afspraak:\n");
-            IEnumerable<Physician> physicians = physicianManager.GetAllPhysicians(); 
+            IEnumerable<Physician> physicians = physicianManager.GetAll(); 
             foreach (Physician p in physicians)
             {
                 Console.WriteLine(p.GetInfo());
@@ -383,7 +385,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             Console.Clear();
             Console.WriteLine("=== Arts verwijderen ===\n");
 
-            IEnumerable<Physician> physicians = physicianManager.GetAllPhysicians(); 
+            IEnumerable<Physician> physicians = physicianManager.GetAll(); 
 
             if (!physicians.Any())
             {
@@ -426,7 +428,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             
             try
             {
-                physicianManager.RemovePhysician(physicianId);
+                physicianManager.Remove(physicianId);
                 Console.WriteLine($"\nArts met ID {physicianId} is succesvol verwijderd.");
             }
             catch (DomainException ex)
@@ -540,7 +542,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             Console.Clear();
             Console.WriteLine("=== Patient verwijderen ===\n");
 
-            IEnumerable<Patient> patients = patientManager.GetAllPatients(); 
+            IEnumerable<Patient> patients = patientManager.GetAll(); 
 
             if (!patients.Any())
             {
@@ -583,7 +585,7 @@ namespace Chipsoft.Assignments.EPDConsole.UI
             
             try
             {
-                patientManager.RemovePatient(patientId);
+                patientManager.Remove(patientId);
                 Console.WriteLine($"\nPatient met ID {patientId} is succesvol verwijderd.");
             }
             catch (DomainException ex)
@@ -600,10 +602,13 @@ namespace Chipsoft.Assignments.EPDConsole.UI
         static void Main(string[] args)
         {  
             dbContext = new EPDDbContext(); 
-            uow = new UnitOfWork(dbContext); 
-            patientManager = new PatientManager(uow);
-            physicianManager = new PhysicianManager(uow);
-            appointmentManager = new AppointmentManager(uow); 
+            patientRepository = new PatientRepository(dbContext); 
+            physicianRepository = new PhysicianRepository(dbContext); 
+            appointmentRepository = new AppointmentRepository(dbContext);  
+
+            patientManager = new PatientManager(patientRepository);
+            physicianManager = new PhysicianManager(physicianRepository);
+            appointmentManager = new AppointmentManager(appointmentRepository, patientRepository, physicianRepository); 
 
             while (ShowMenu())
             {

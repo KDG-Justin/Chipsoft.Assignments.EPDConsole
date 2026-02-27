@@ -12,7 +12,7 @@ namespace Chipsoft.Assignments.EPDConsole.BL.Domain
 
         public string Room { get; private set; } = null!;
         public DateTime Date { get; private set; }
-        public int DurationInHours { get; private set;}
+        public int DurationInMinutes { get; private set;}
 
         protected Appointment() { } // EF
 
@@ -21,20 +21,13 @@ namespace Chipsoft.Assignments.EPDConsole.BL.Domain
             Patient patient,
             string room,
             DateTime date,
-            int durationInHours)
+            int durationInMinutes)
         {
-            Physician = physician ?? throw new ArgumentNullException(nameof(physician));
-            Patient = patient ?? throw new ArgumentNullException(nameof(patient));
-
-            if (durationInHours <= 0)
-                throw new ArgumentException("Duur moet groter zijn dan 0", nameof(durationInHours));
-
             PhysicianId = physician.Id;
             PatientId = patient.Id;
-
             Room = room;
             Date = date;
-            DurationInHours = durationInHours;
+            DurationInMinutes = durationInMinutes;
         }
     }
 }

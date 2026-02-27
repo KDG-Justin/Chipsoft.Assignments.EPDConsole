@@ -14,12 +14,6 @@ namespace Chipsoft.Assignments.EPDConsole.BL.Domain
         public Patient(string firstName, string lastName, Gender gender, DateTime dateOfBirth, string iban, string address)
             : base(firstName, lastName, gender, dateOfBirth)
         {
-            if (string.IsNullOrWhiteSpace(iban))
-                throw new ArgumentException("Iban is verplicht", nameof(iban));
-    
-            if (string.IsNullOrWhiteSpace(address))
-                throw new ArgumentException("Adres is verplicht", nameof(address));
-    
             Iban = iban;
             Address = address;
         }

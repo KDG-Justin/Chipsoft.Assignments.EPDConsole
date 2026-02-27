@@ -2,55 +2,32 @@ using Chipsoft.Assignments.EPDConsole.BL.Domain;
 
 namespace Chipsoft.Assignments.EPDConsole.BL
 {
-    public class PatientManager : IPatientManager
+    public class PatientManager : BaseManager<Patient>, IPatientManager
     {
-        private readonly IUnitOfWork _uow;
 
-        public PatientManager(IUnitOfWork uow)
+        public PatientManager(IPatientRepository repo) : base(repo)
         {
-            _uow = uow; 
+          
+        }
+
+       private static void ValidatePatient(string firstName, string lastName, DateTime dateOfBirth, string iban, string address)
+       {
+        if (string.IsNullOrWhiteSpace(firstName)) throw new DomainException("Voornaam is verplicht");
+        if (string.IsNullOrWhiteSpace(lastName)) throw new DomainException("Achternaam is verplicht");
+        if (dateOfBirth > DateTime.Today) throw new DomainException("Geboortedatum mag niet in de toekomst liggen");
+        if (string.IsNullOrWhiteSpace(iban)) throw new DomainException("Iban is verplicht");
+        if (string.IsNullOrWhiteSpace(address)) throw new DomainException("Adres is verplicht");
         }
 
         
         public Patient AddPatient(string firstName, string lastName, Gender gender, DateTime dateOfBirth, string iban, string address)
         {
-            try
-            {
-                Patient newPatient = new Patient(firstName, lastName, gender, dateOfBirth, iban, address);
+            ValidatePatient(firstName, lastName, dateOfBirth, iban, address); 
+            Patient newPatient = new Patient(firstName, lastName, gender, dateOfBirth, iban, address);
 
-                _uow.patientRepo.CreatePatient(newPatient);
-                _uow.Save(); 
-                return newPatient; 
-
-            }catch (ArgumentException ex)
-            {
-                throw new DomainException(ex.Message);
-            }
-
+            _repo.Create(newPatient);
+            return newPatient; 
         }
 
-
-        public void RemovePatient(int patientId)
-        {
-            _uow.patientRepo.DeletePatient(patientId); 
-            _uow.Save();
-        }
-
-        public IEnumerable<Patient> GetAllPatients()
-        {
-            return _uow.patientRepo.ReadAllPatients(); 
-        }
-
-        public Patient GetPatient(int patientId)
-        {
-            try
-            {
-                return _uow.patientRepo.ReadPatient(patientId); 
-
-            }catch (InvalidOperationException ex)
-            {
-                throw new DomainException(ex.Message);
-            }
-        }
     }
 }
